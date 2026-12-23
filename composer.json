@@ -7,7 +7,11 @@
         "filament-plugin",
         "table",
         "saved-views",
-        "filters"
+        "table-views",
+        "presets",
+        "filters",
+        "remember",
+        "user-preferences"
     ],
     "homepage": "https://github.com/sehsah/filament-remember-table",
     "license": "MIT",

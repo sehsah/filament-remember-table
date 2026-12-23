@@ -3,22 +3,14 @@
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/sehsah/filament-remember-table.svg?style=flat-square)](https://packagist.org/packages/sehsah/filament-remember-table)
 [![License](https://img.shields.io/packagist/l/sehsah/filament-remember-table.svg?style=flat-square)](LICENSE.md)
 
-Let your users save the way they like a Filament table (filters, search, sorting, grouping, visible columns) as named **views**, and switch between them in one click.
+Save and restore named Filament table views, so users can return to their filters, search, sorting and columns in one click.
 
-- Save the current table as a named view
-- Switch views from a dropdown in the page header
-- Update, rename, reorder and delete views
-- Set a **default view** that opens automatically
-- Define **preset views** in code
-- **Share** a view with every user of the panel
-- Shareable links: the active view lives in the URL (`?view=12`)
-- Multi-tenancy aware
-- English, Arabic, Azerbaijani, Turkish, Russian, Ukrainian, Uzbek, German, French, Spanish, Portuguese (Brazil), Dutch, Italian, Persian, Hindi, Indonesian, Malay, Polish and Chinese (Simplified) translations, RTL friendly for Arabic, Persian and Azerbaijani contexts where applicable
-
-## Requirements
-
-- PHP 8.2+
-- Filament 5.x
+- Save, switch, update, rename, reorder and delete views from a header dropdown.
+- Open a personal default view automatically, or offer presets defined in code.
+- Share public views and link directly to a view with `?view=12`.
+- Remember grouping, column visibility and order, and list-page tabs; optionally remember page size.
+- Scope views to the current tenant in multi-tenant apps.
+- Available in 19 languages, including English and Arabic.
 
 ## Installation
 
@@ -35,7 +27,7 @@ php artisan vendor:publish --tag="filament-remember-table-migrations"
 php artisan migrate
 ```
 
-## Usage
+## Minimal usage
 
 Add the trait to a page that has a table (usually a resource's list page) and put the actions in the header:
 
@@ -61,6 +53,25 @@ class ListOrders extends ListRecords
 ```
 
 That's it. A **Views** button appears in the page header.
+
+## Compatibility
+
+- PHP `^8.2` (8.2 and later PHP 8.x releases).
+- Filament `^5.0` (5.x only).
+
+## Screenshots
+
+**Placeholders — genuine UI screenshots have not been captured yet.** The image paths below are reserved for captures from a real Filament 5 application; no mock UI images are supplied.
+
+| Capture | Placeholder image reference |
+|---|---|
+| Views dropdown open | `![Views dropdown open](docs/screenshots/views-dropdown.png)` |
+| Save-view modal | `![Save-view modal](docs/screenshots/save-view-modal.png)` |
+| Manage-views modal | `![Manage-views modal](docs/screenshots/manage-views-modal.png)` |
+
+To capture these images, install the package in a Filament 5 app, follow the minimal usage example above, migrate the database, and sign in. Save two named views, then capture the open **Views** dropdown, the save-view modal, and the manage-views modal using sample data. Put the PNGs in [`docs/screenshots/`](docs/screenshots/README.md) and replace the placeholder references above with rendered Markdown images. See the capture guide for details.
+
+## Usage details
 
 ### Preset views
 
@@ -118,6 +129,10 @@ public function getTableViewsKey(): string
 Turn parts on or off in `config/remember-table.php` under `remember`.
 
 Saved views are validated when they are applied: filters, columns, groups and tabs that no longer exist on the table are ignored, and columns you added after a view was saved still show up.
+
+## Translations
+
+The package includes 19 locales: English, Arabic, Azerbaijani, Turkish, Russian, Ukrainian, Uzbek, German, French, Spanish, Portuguese (Brazil), Dutch, Italian, Persian, Hindi, Indonesian, Malay, Polish and Chinese (Simplified). RTL contexts are supported where applicable.
 
 ## Configuration
 

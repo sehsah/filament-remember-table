@@ -1,6 +1,12 @@
 # Changelog
 
-## v1.0.0 - Unreleased
+## Unreleased
+
+- Improve the README quick start, compatibility information and screenshot capture instructions.
+- Expand package discovery keywords.
+- Expand available translations to 19 locales (17 added after the v1.0.0 tag).
+
+## v1.0.0 - 2026-09-30
 
 - Save the current table state as a named view (filters, search, column searches, sort, grouping, column visibility and order, list-page tab, optional page size).
 - Apply, update, rename, reorder and delete views from a dropdown in the page header.
