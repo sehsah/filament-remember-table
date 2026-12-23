@@ -1,0 +1,12 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - src
+        # Analyse the trait in its actual Filament ListRecords host as well.
+        - tests/Fixtures/Pages/ListOrders.php
+    tmpDir: .phpstan.cache

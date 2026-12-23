@@ -1,0 +1,46 @@
+# Existing compatibility guards are redundant on the concrete ListRecords fixture,
+# but remain necessary for other table hosts. Only these 8 diagnostics are baselined;
+# new or unmatched findings fail analysis. Do not regenerate to hide new errors.
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(Sehsah\\FilamentRememberTable\\Tests\\Fixtures\\Pages\\ListOrders\) and ''cacheInteractsWithH…'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Concerns/HasRememberTable.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(Sehsah\\FilamentRememberTable\\Tests\\Fixtures\\Pages\\ListOrders\) and ''getCachedTabs'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Concerns/HasRememberTable.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(Sehsah\\FilamentRememberTable\\Tests\\Fixtures\\Pages\\ListOrders\) and ''getDefaultActiveTab'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Concerns/HasRememberTable.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(Sehsah\\FilamentRememberTable\\Tests\\Fixtures\\Pages\\ListOrders\) and ''activeTab'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/Concerns/HasRememberTable.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(Sehsah\\FilamentRememberTable\\Tests\\Fixtures\\Pages\\ListOrders\) and ''cachedHeaderActions'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Concerns/HasRememberTable.php
+
+		-
+			message: '#^Property Filament\\Resources\\Pages\\ListRecords\:\:\$tableColumnSearches \(array\<string, array\<string, string\|null\>\|string\|null\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/Concerns/HasRememberTable.php
+
+		-
+			message: '#^Property Filament\\Resources\\Pages\\ListRecords\:\:\$tableColumns \(array\<int, array\<string, array\<int, array\<string, bool\|string\|null\>\>\|bool\|string\|null\>\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/Concerns/HasRememberTable.php

@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Kayıtlı görünüme dön',
+        'save_copy' => 'Kendi kopyam olarak kaydet',
         'save' => 'Yeni görünüm olarak kaydet',
         'save_submit' => 'Görünümü kaydet',
         'update' => 'Mevcut görünümü güncelle',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'Simge',
+        'color' => 'Renk',
+        'copy_name' => ':name (kopya)',
         'name' => 'Ad',
         'is_default' => 'Varsayılan görünüm',
         'is_public' => 'Herkesle paylaş',
@@ -49,6 +54,19 @@ return [
         'applied' => '":name" gösteriliyor',
         'managed' => 'Görünümler güncellendi',
         'limit_reached' => 'Bu tablo için en fazla :limit görünüm kaydedebilirsiniz.',
+    ],
+
+    'colors' => [
+        'gray' => 'Gri',
+        'primary' => 'Birincil',
+        'success' => 'Başarı',
+        'info' => 'Bilgi',
+        'warning' => 'Uyarı',
+        'danger' => 'Tehlike',
+    ],
+
+    'validation' => [
+        'unique_name' => 'Bu tablo için bu adla bir görünümünüz zaten var.',
     ],
 
 ];

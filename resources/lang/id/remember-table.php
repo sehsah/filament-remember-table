@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Kembalikan tampilan tersimpan',
+        'save_copy' => 'Simpan sebagai salinan saya',
         'save' => 'Simpan sebagai tampilan baru',
         'save_submit' => 'Simpan tampilan',
         'update' => 'Perbarui tampilan saat ini',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'Ikon',
+        'color' => 'Warna',
+        'copy_name' => ':name (salinan)',
         'name' => 'Nama',
         'is_default' => 'Tampilan default',
         'is_public' => 'Bagikan dengan semua orang',
@@ -49,6 +54,19 @@ return [
         'applied' => 'Menampilkan ":name"',
         'managed' => 'Tampilan diperbarui',
         'limit_reached' => 'Anda dapat menyimpan hingga :limit tampilan untuk tabel ini.',
+    ],
+
+    'colors' => [
+        'gray' => 'Abu-abu',
+        'primary' => 'Utama',
+        'success' => 'Berhasil',
+        'info' => 'Informasi',
+        'warning' => 'Peringatan',
+        'danger' => 'Bahaya',
+    ],
+
+    'validation' => [
+        'unique_name' => 'Anda sudah memiliki tampilan dengan nama ini untuk tabel ini.',
     ],
 
 ];

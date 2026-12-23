@@ -2,21 +2,32 @@
 
 namespace Sehsah\FilamentRememberTable\Concerns;
 
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Sehsah\FilamentRememberTable\Models\TableView;
 use Sehsah\FilamentRememberTable\PresetView;
 use Sehsah\FilamentRememberTable\Support\TableState;
+use Sehsah\FilamentRememberTable\Support\ViewAppearance;
 
 /**
  * Add to any Filament page that uses a table (e.g. a resource's ListRecords page),
@@ -31,6 +42,10 @@ trait HasRememberTable
      */
     #[Url(as: 'view', except: '')]
     public string $activeTableView = '';
+
+    /** @var array{key: string, state: array<string, mixed>}|null */
+    #[Locked]
+    public ?array $appliedPresetTableView = null;
 
     protected bool $shouldApplyInitialTableView = false;
 
@@ -89,6 +104,13 @@ trait HasRememberTable
             return;
         }
 
+        // Explicit table state always takes precedence, even alongside ?view=.
+        if ($this->requestHasTableState()) {
+            $this->activeTableView = '';
+
+            return;
+        }
+
         // A shared link: ?view=12 or ?view=preset-pending
         if (filled($this->activeTableView)) {
             if (! $this->applyTableView($this->activeTableView, notify: false)) {
@@ -98,7 +120,19 @@ trait HasRememberTable
             return;
         }
 
-        if (! config('remember-table.apply_default_view_on_load', true) || $this->requestHasTableState()) {
+        if (config('remember-table.remember_last_used_view', false)) {
+            $lastUsed = $this->tableViewPreferenceCache()->get($this->lastUsedTableViewCacheKey());
+
+            if (is_string($lastUsed)) {
+                if ($this->applyTableView($lastUsed, notify: false)) {
+                    return;
+                }
+
+                $this->forgetLastUsedTableView();
+            }
+        }
+
+        if (! config('remember-table.apply_default_view_on_load', true)) {
             return;
         }
 
@@ -128,6 +162,8 @@ trait HasRememberTable
             ActionGroup::make([
                 $this->saveTableViewAction(),
                 $this->updateTableViewAction(),
+                $this->revertTableViewAction(),
+                $this->saveTableViewAsCopyAction(),
                 $this->manageTableViewsAction(),
                 $this->resetTableViewAction(),
             ])->dropdown(false),
@@ -152,21 +188,34 @@ trait HasRememberTable
             ->modalDescription(__('filament-remember-table::remember-table.modals.save.description'))
             ->modalSubmitActionLabel(__('filament-remember-table::remember-table.actions.save_submit'))
             ->modalWidth('md')
+            ->visible(fn (): bool => $this->isTableViewAbilityAllowed('create'))
             ->schema([
                 TextInput::make('name')
                     ->label(__('filament-remember-table::remember-table.fields.name'))
                     ->required()
                     ->maxLength(100)
-                    ->autofocus(),
+                    ->autofocus()
+                    ->rules([fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                        if ($this->ownedTableViewsQuery($this->getTableViewsUser())->where('name', $value)->exists()) {
+                            $fail(__('filament-remember-table::remember-table.validation.unique_name'));
+                        }
+                    }]),
+                ...$this->getTableViewAppearanceFields(),
                 Toggle::make('is_default')
-                    ->label(__('filament-remember-table::remember-table.fields.is_default')),
+                    ->label(__('filament-remember-table::remember-table.fields.is_default'))
+                    ->visible(fn (): bool => $this->isTableViewAbilityAllowed('set_default')),
                 Toggle::make('is_public')
                     ->label(__('filament-remember-table::remember-table.fields.is_public'))
                     ->helperText(__('filament-remember-table::remember-table.fields.is_public_help'))
-                    ->visible(fn (): bool => (bool) config('remember-table.allow_public_views', true)),
+                    ->visible(fn (): bool => (bool) config('remember-table.allow_public_views', true) && $this->isTableViewAbilityAllowed('share')),
             ])
             ->action(function (array $data, Action $action): void {
                 $user = $this->getTableViewsUser();
+
+                if ($user === null || ! $this->isTableViewAbilityAllowed('create')) {
+                    $action->halt();
+                }
+
                 $limit = config('remember-table.max_views_per_table');
 
                 if ($limit !== null && $this->ownedTableViewsQuery($user)->count() >= $limit) {
@@ -182,11 +231,14 @@ trait HasRememberTable
                     'user_type' => $user->getMorphClass(),
                     'user_id' => $user->getKey(),
                     'tenant_id' => $this->getTableViewsTenantId(),
+                    'panel_id' => $this->getTableViewsPanelId(),
                     'table_key' => $this->getTableViewsKey(),
                     'name' => $data['name'],
+                    'icon' => $data['icon'] ?? null,
+                    'color' => $data['color'] ?? null,
                     'state' => $this->captureTableViewState(),
-                    'is_default' => (bool) ($data['is_default'] ?? false),
-                    'is_public' => (bool) ($data['is_public'] ?? false),
+                    'is_default' => $this->isTableViewAbilityAllowed('set_default') && (bool) ($data['is_default'] ?? false),
+                    'is_public' => config('remember-table.allow_public_views', true) && $this->isTableViewAbilityAllowed('share') && (bool) ($data['is_public'] ?? false),
                     'sort_order' => (int) $this->ownedTableViewsQuery($user)->max('sort_order') + 1,
                 ]);
 
@@ -197,6 +249,8 @@ trait HasRememberTable
                 }
 
                 $this->activeTableView = (string) $view->getKey();
+                $this->appliedPresetTableView = null;
+                $this->rememberLastUsedTableView($this->activeTableView);
                 $this->refreshTableViewActions();
 
                 Notification::make()
@@ -235,6 +289,68 @@ trait HasRememberTable
             });
     }
 
+    public function revertTableViewAction(): Action
+    {
+        return Action::make('revertTableView')
+            ->label(__('filament-remember-table::remember-table.actions.revert'))
+            ->icon('heroicon-o-arrow-uturn-left')
+            ->visible(fn (): bool => $this->isActiveTableViewModified())
+            ->action(fn () => $this->applyTableView($this->activeTableView));
+    }
+
+    public function saveTableViewAsCopyAction(): Action
+    {
+        return $this->saveTableViewAction()
+            ->name('saveTableViewAsCopy')
+            ->label(__('filament-remember-table::remember-table.actions.save_copy'))
+            ->modalHeading(__('filament-remember-table::remember-table.actions.save_copy'))
+            ->visible(function (): bool {
+                $view = $this->findTableView($this->activeTableView);
+
+                return $this->isTableViewAbilityAllowed('create') && ($view instanceof PresetView
+                    || ($view instanceof TableView && ! $view->isOwnedBy($this->getTableViewsUser())));
+            })
+            ->fillForm(function (): array {
+                $view = $this->findTableView($this->activeTableView);
+                $name = $view instanceof PresetView ? $view->getLabel() : $view?->name;
+                $icon = $view instanceof PresetView ? $view->getIcon() : $view?->icon;
+                $color = $view instanceof PresetView ? $view->getColor() : $view?->color;
+
+                return [
+                    'name' => mb_substr(__('filament-remember-table::remember-table.fields.copy_name', ['name' => $name]), 0, 100),
+                    'icon' => isset(ViewAppearance::icons()[$icon]) ? $icon : null,
+                    'color' => in_array($color, ViewAppearance::COLORS, true) ? $color : null,
+                    'is_default' => false,
+                    'is_public' => false,
+                ];
+            });
+    }
+
+    /** @return array<Select> */
+    protected function getTableViewAppearanceFields(): array
+    {
+        return [
+            Select::make('icon')
+                ->label(__('filament-remember-table::remember-table.fields.icon'))
+                ->native(false)
+                ->searchable()
+                ->allowHtml()
+                ->getSearchResultsUsing(fn (string $search): array => ViewAppearance::searchIcons($search))
+                ->getOptionLabelUsing(fn (?string $value): ?string => ViewAppearance::iconLabel($value))
+                ->rules(fn (Get $get): array => [Rule::in(array_filter([
+                    ...array_keys(ViewAppearance::icons()),
+                    $this->ownedTableViewsQuery($this->getTableViewsUser())->find($get('id'))?->icon,
+                ]))]),
+            Select::make('color')
+                ->label(__('filament-remember-table::remember-table.fields.color'))
+                ->options(array_combine(ViewAppearance::COLORS, array_map(
+                    fn (string $color): string => __('filament-remember-table::remember-table.colors.' . $color),
+                    ViewAppearance::COLORS,
+                )))
+                ->in(ViewAppearance::COLORS),
+        ];
+    }
+
     public function manageTableViewsAction(): Action
     {
         return Action::make('manageTableViews')
@@ -251,6 +367,8 @@ trait HasRememberTable
                     ->map(fn (TableView $view): array => [
                         'id' => $view->getKey(),
                         'name' => $view->name,
+                        'icon' => $view->icon,
+                        'color' => $view->color,
                         'is_default' => $view->is_default,
                         'is_public' => $view->is_public,
                     ])
@@ -265,16 +383,20 @@ trait HasRememberTable
                             ->label(__('filament-remember-table::remember-table.fields.name'))
                             ->required()
                             ->maxLength(100)
+                            ->distinct()
+                            ->validationMessages(['distinct' => __('filament-remember-table::remember-table.validation.unique_name')])
                             ->columnSpan(2),
+                        ...$this->getTableViewAppearanceFields(),
                         Toggle::make('is_default')
                             ->label(__('filament-remember-table::remember-table.fields.is_default'))
-                            ->inline(false),
+                            ->inline(false)
+                            ->visible(fn (): bool => $this->isTableViewAbilityAllowed('set_default')),
                         Toggle::make('is_public')
                             ->label(__('filament-remember-table::remember-table.fields.is_public'))
                             ->inline(false)
-                            ->visible(fn (): bool => (bool) config('remember-table.allow_public_views', true)),
+                            ->visible(fn (): bool => (bool) config('remember-table.allow_public_views', true) && $this->isTableViewAbilityAllowed('share')),
                     ])
-                    ->columns(4)
+                    ->columns(2)
                     ->addable(false)
                     ->reorderable()
                     ->deletable(),
@@ -315,6 +437,8 @@ trait HasRememberTable
 
         $this->applyTableViewState($state);
         $this->activeTableView = $key;
+        $this->appliedPresetTableView = $view instanceof PresetView ? ['key' => $key, 'state' => $state] : null;
+        $this->rememberLastUsedTableView($key);
 
         if ($notify) {
             Notification::make()
@@ -412,10 +536,10 @@ trait HasRememberTable
         }
 
         if (array_key_exists('columnSearches', $state) && $this->remembersTablePart('column_searches')) {
-            $this->tableColumnSearches = array_intersect_key(
-                is_array($state['columnSearches']) ? $state['columnSearches'] : [],
+            $this->tableColumnSearches = Arr::undot(array_intersect_key(
+                Arr::dot(is_array($state['columnSearches']) ? $state['columnSearches'] : []),
                 $table->getColumns(),
-            );
+            ));
             $this->updatedTableColumnSearches();
         }
 
@@ -541,7 +665,18 @@ trait HasRememberTable
             $this->resetTableColumnManager();
         }
 
+        if ($table->isPaginated()) {
+            if ($table->persistsRecordsPerPageInSession()) {
+                session()->forget($this->getTablePerPageSessionKey());
+            }
+
+            $this->tableRecordsPerPage = $this->getDefaultTableRecordsPerPageSelectOption();
+            $this->updatedTableRecordsPerPage();
+        }
+
         $this->activeTableView = '';
+        $this->appliedPresetTableView = null;
+        $this->forgetLastUsedTableView();
         $this->resetPage();
         $this->flushCachedTableRecords();
     }
@@ -573,16 +708,19 @@ trait HasRememberTable
             ->get();
     }
 
+    /** @return Builder<TableView> */
     protected function tableViewsQuery(): Builder
     {
         return $this->newTableViewModel()->newQuery()
             ->forTable($this->getTableViewsKey())
+            ->forPanel($this->getTableViewsPanelId())
             ->when(
                 config('remember-table.scope_to_tenant', true),
                 fn (Builder $query) => $query->forTenant($this->getTableViewsTenantId()),
             );
     }
 
+    /** @return Builder<TableView> */
     protected function ownedTableViewsQuery(?Model $user): Builder
     {
         return $user === null
@@ -644,47 +782,63 @@ trait HasRememberTable
     }
 
     /**
-     * @param  array<int|string, array{id?: int|string, name?: string, is_default?: bool, is_public?: bool}>  $items
+     * @param  array<int|string, array{id?: int|string, name?: string, is_default?: bool, is_public?: bool, icon?: ?string, color?: ?string}>  $items
      */
     protected function syncManagedTableViews(array $items): void
     {
-        $user = $this->getTableViewsUser();
-        $owned = $this->ownedTableViewsQuery($user)->get()->keyBy(fn (TableView $view): string => (string) $view->getKey());
-        $keep = [];
-        $hasDefault = false;
-        $order = 0;
+        $this->newTableViewModel()->getConnection()->transaction(function () use ($items): void {
+            $user = $this->getTableViewsUser();
+            $owned = $this->ownedTableViewsQuery($user)->get()->keyBy(fn (TableView $view): string => (string) $view->getKey());
+            $keep = [];
+            $hasDefault = false;
+            $order = 0;
 
-        foreach ($items as $item) {
-            $view = $owned->get((string) ($item['id'] ?? ''));
+            foreach ($items as $item) {
+                $view = $owned->get((string) ($item['id'] ?? ''));
 
-            if ($view === null) {
-                continue;
+                if ($view === null) {
+                    continue;
+                }
+
+                $isDefault = $this->isTableViewAbilityAllowed('set_default')
+                    ? ((bool) ($item['is_default'] ?? false) && ! $hasDefault)
+                    : $view->is_default;
+                $hasDefault = $hasDefault || $isDefault;
+
+                $view->update([
+                    'name' => $item['name'] ?? $view->name,
+                    'icon' => array_key_exists('icon', $item) ? $item['icon'] : $view->icon,
+                    'color' => array_key_exists('color', $item) ? $item['color'] : $view->color,
+                    'is_default' => $isDefault,
+                    'is_public' => config('remember-table.allow_public_views', true) && ($this->isTableViewAbilityAllowed('share')
+                        ? (bool) ($item['is_public'] ?? false)
+                        : $view->is_public),
+                    'sort_order' => $order++,
+                ]);
+
+                $keep[] = (string) $view->getKey();
             }
 
-            $isDefault = (bool) ($item['is_default'] ?? false) && ! $hasDefault;
-            $hasDefault = $hasDefault || $isDefault;
+            if ($this->ownedTableViewsQuery($user)->whereKey($keep)->select('name')->groupBy('name')->havingRaw('COUNT(*) > 1')->exists()) {
+                $path = $this->getMountedActionSchema()?->getStatePath();
 
-            $view->update([
-                'name' => $item['name'] ?? $view->name,
-                'is_default' => $isDefault,
-                'is_public' => config('remember-table.allow_public_views', true) && (bool) ($item['is_public'] ?? false),
-                'sort_order' => $order++,
-            ]);
-
-            $keep[] = (string) $view->getKey();
-        }
-
-        $deleted = $owned->keys()->diff($keep);
-
-        if ($deleted->isNotEmpty()) {
-            $this->ownedTableViewsQuery($user)->whereKey($deleted->all())->delete();
-
-            if ($deleted->contains($this->activeTableView)) {
-                $this->activeTableView = '';
+                throw ValidationException::withMessages([
+                    ($path ? $path . '.views' : 'views') => __('filament-remember-table::remember-table.validation.unique_name'),
+                ]);
             }
-        }
 
-        $this->refreshTableViewActions();
+            $deleted = $owned->keys()->diff($keep);
+
+            if ($deleted->isNotEmpty()) {
+                $this->ownedTableViewsQuery($user)->whereKey($deleted->all())->delete();
+
+                if ($deleted->contains($this->activeTableView)) {
+                    $this->activeTableView = '';
+                }
+            }
+
+            $this->refreshTableViewActions();
+        });
     }
 
     /*
@@ -708,6 +862,7 @@ trait HasRememberTable
             $key = $view instanceof PresetView ? $view->getKey() : (string) $view->getKey();
             $label = $view instanceof PresetView ? $view->getLabel() : $view->name;
             $icon = $view instanceof PresetView ? $view->getIcon() : $view->icon;
+            $color = $view instanceof PresetView ? $view->getColor() : $view->color;
             $isShared = $view instanceof TableView && ! $view->isOwnedBy($user);
             $isDefault = $view instanceof PresetView
                 ? $view->isDefault()
@@ -715,8 +870,8 @@ trait HasRememberTable
 
             return Action::make('applyTableView_' . md5($key))
                 ->label($label)
-                ->icon(fn (): string => $this->activeTableView === $key ? 'heroicon-m-check' : ($icon ?? 'heroicon-o-eye'))
-                ->color(fn (): string => $this->activeTableView === $key ? 'primary' : 'gray')
+                ->icon(fn (): string => $icon ?? ($this->activeTableView === $key ? 'heroicon-m-check' : 'heroicon-o-eye'))
+                ->color(fn (): string => $color ?? ($this->activeTableView === $key ? 'primary' : 'gray'))
                 ->badge(match (true) {
                     $isDefault => __('filament-remember-table::remember-table.badges.default'),
                     $isShared => __('filament-remember-table::remember-table.badges.shared'),
@@ -752,13 +907,78 @@ trait HasRememberTable
             return false;
         }
 
-        $saved = $view instanceof PresetView ? $view->toState() : ($view->state ?? []);
+        if ($view instanceof PresetView) {
+            if (($this->appliedPresetTableView['key'] ?? null) !== $view->getKey()) {
+                return false;
+            }
+
+            $saved = $this->appliedPresetTableView['state'];
+        } else {
+            $saved = $view->state ?? [];
+        }
 
         return ! TableState::equals(
             array_intersect_key($this->captureTableViewState(), $saved),
             $saved,
             config('remember-table.remember', []),
         );
+    }
+
+    protected function isTableViewAbilityAllowed(string $operation): bool
+    {
+        $user = $this->getTableViewsUser();
+
+        if ($user === null) {
+            return false;
+        }
+
+        $ability = config("remember-table.authorization.{$operation}");
+
+        return $ability === null || Gate::forUser($user)->allows($ability, [
+            $this->getTableViewsKey(),
+            $this->getTableViewsTenantId(),
+            $this->getTableViewsPanelId(),
+        ]);
+    }
+
+    protected function tableViewPreferenceCache(): Repository
+    {
+        return Cache::store(config('remember-table.last_used_cache_store'));
+    }
+
+    protected function lastUsedTableViewCacheKey(): string
+    {
+        $user = $this->getTableViewsUser();
+        $tenant = $this->getTableViewsTenantId();
+
+        return 'remember-table:last-used:' . hash('sha256', serialize([
+            $user?->getMorphClass(),
+            (string) $user?->getKey(),
+            $this->getTableViewsKey(),
+            $tenant === null ? null : (string) $tenant,
+            $this->getTableViewsPanelId(),
+        ]));
+    }
+
+    protected function rememberLastUsedTableView(string $key): void
+    {
+        if (! config('remember-table.remember_last_used_view', false) || $this->getTableViewsUser() === null) {
+            return;
+        }
+
+        $cache = $this->tableViewPreferenceCache();
+        $cacheKey = $this->lastUsedTableViewCacheKey();
+
+        if ($cache->get($cacheKey) !== $key) {
+            $cache->forever($cacheKey, $key);
+        }
+    }
+
+    protected function forgetLastUsedTableView(): void
+    {
+        if (config('remember-table.remember_last_used_view', false) && $this->getTableViewsUser() !== null) {
+            $this->tableViewPreferenceCache()->forget($this->lastUsedTableViewCacheKey());
+        }
     }
 
     protected function remembersTablePart(string $configKey): bool
@@ -768,7 +988,7 @@ trait HasRememberTable
 
     protected function requestHasTableState(): bool
     {
-        $keys = ['filters', 'search', 'sort', 'grouping', 'tab', 'tableFilters', 'tableSearch', 'tableSort', 'tableGrouping'];
+        $keys = ['filters', 'search', 'sort', 'grouping', 'tab', 'tableFilters', 'tableSearch', 'tableSort', 'tableGrouping', 'tableColumnSearches', 'tableRecordsPerPage', 'tableColumns'];
 
         return collect(request()->query())->keys()->intersect($keys)->isNotEmpty();
     }
@@ -792,6 +1012,11 @@ trait HasRememberTable
         $user = class_exists(Filament::class) ? Filament::auth()->user() : auth()->user();
 
         return $user instanceof Model ? $user : null;
+    }
+
+    protected function getTableViewsPanelId(): ?string
+    {
+        return class_exists(Filament::class) ? Filament::getCurrentPanel()?->getId() : null;
     }
 
     protected function getTableViewsTenantId(): int | string | null

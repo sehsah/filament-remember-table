@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Opgeslagen weergave herstellen',
+        'save_copy' => 'Opslaan als mijn kopie',
         'save' => 'Opslaan als nieuwe weergave',
         'save_submit' => 'Weergave opslaan',
         'update' => 'Huidige weergave bijwerken',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'Pictogram',
+        'color' => 'Kleur',
+        'copy_name' => ':name (kopie)',
         'name' => 'Naam',
         'is_default' => 'Standaardweergave',
         'is_public' => 'Delen met iedereen',
@@ -49,6 +54,19 @@ return [
         'applied' => '":name" wordt weergegeven',
         'managed' => 'Weergaven bijgewerkt',
         'limit_reached' => 'U kunt maximaal :limit weergaven voor deze tabel opslaan.',
+    ],
+
+    'colors' => [
+        'gray' => 'Grijs',
+        'primary' => 'Primair',
+        'success' => 'Succes',
+        'info' => 'Informatie',
+        'warning' => 'Waarschuwing',
+        'danger' => 'Gevaar',
+    ],
+
+    'validation' => [
+        'unique_name' => 'Je hebt al een weergave met deze naam voor deze tabel.',
     ],
 
 ];

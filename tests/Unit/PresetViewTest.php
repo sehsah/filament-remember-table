@@ -42,3 +42,19 @@ it('can be marked as default', function () {
     expect(PresetView::make('x')->isDefault())->toBeFalse()
         ->and(PresetView::make('x')->default()->isDefault())->toBeTrue();
 });
+
+it('evaluates filter closures lazily on each explicit state resolution', function () {
+    $calls = 0;
+    $preset = PresetView::make('Dynamic')->filters(function () use (&$calls): array {
+        return ['date' => ['from' => ++$calls]];
+    });
+    expect($calls)->toBe(0)->and($preset->toState()['filters'])->toBe(['date' => ['from' => 1]])
+        ->and($preset->toState()['filters'])->toBe(['date' => ['from' => 2]]);
+});
+
+it('provides optional preset colors independently of the table state', function () {
+    $preset = PresetView::make('Colored');
+    expect($preset->getColor())->toBeNull();
+    $before = $preset->toState();
+    expect($preset->color('success')->getColor())->toBe('success')->and($preset->toState())->toBe($before);
+});

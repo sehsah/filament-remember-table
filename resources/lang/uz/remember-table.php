@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Saqlangan ko‘rinishga qaytish',
+        'save_copy' => 'O‘z nusxam sifatida saqlash',
         'save' => 'Yangi ko‘rinish sifatida saqlash',
         'save_submit' => 'Ko‘rinishni saqlash',
         'update' => 'Joriy ko‘rinishni yangilash',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'Belgi',
+        'color' => 'Rang',
+        'copy_name' => ':name (nusxa)',
         'name' => 'Nom',
         'is_default' => 'Standart ko‘rinish',
         'is_public' => 'Hamma bilan ulashish',
@@ -49,6 +54,19 @@ return [
         'applied' => '":name" ko‘rsatilmoqda',
         'managed' => 'Ko‘rinishlar yangilandi',
         'limit_reached' => 'Bu jadval uchun ko‘pi bilan :limit ta ko‘rinish saqlashingiz mumkin.',
+    ],
+
+    'colors' => [
+        'gray' => 'Kulrang',
+        'primary' => 'Asosiy',
+        'success' => 'Muvaffaqiyat',
+        'info' => 'Ma’lumot',
+        'warning' => 'Ogohlantirish',
+        'danger' => 'Xavf',
+    ],
+
+    'validation' => [
+        'unique_name' => 'Bu jadval uchun bunday nomdagi ko‘rinishingiz allaqachon mavjud.',
     ],
 
 ];

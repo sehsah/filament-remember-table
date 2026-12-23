@@ -5,3 +5,6 @@ composer.lock
 .idea
 .vscode
 .DS_Store
+
+.phpstan.cache/
+coverage.xml

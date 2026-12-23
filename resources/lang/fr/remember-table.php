@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Rétablir la vue enregistrée',
+        'save_copy' => 'Enregistrer ma copie',
         'save' => 'Enregistrer comme nouvelle vue',
         'save_submit' => 'Enregistrer la vue',
         'update' => 'Mettre à jour la vue actuelle',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'Icône',
+        'color' => 'Couleur',
+        'copy_name' => ':name (copie)',
         'name' => 'Nom',
         'is_default' => 'Vue par défaut',
         'is_public' => 'Partager avec tout le monde',
@@ -49,6 +54,19 @@ return [
         'applied' => 'Affichage de « :name »',
         'managed' => 'Vues mises à jour',
         'limit_reached' => 'Vous pouvez enregistrer jusqu’à :limit vues pour ce tableau.',
+    ],
+
+    'colors' => [
+        'gray' => 'Gris',
+        'primary' => 'Principale',
+        'success' => 'Succès',
+        'info' => 'Information',
+        'warning' => 'Avertissement',
+        'danger' => 'Danger',
+    ],
+
+    'validation' => [
+        'unique_name' => 'Vous avez déjà une vue portant ce nom pour ce tableau.',
     ],
 
 ];
