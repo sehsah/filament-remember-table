@@ -4,6 +4,10 @@
 
 This combined release includes the planned v1.1 compatibility work and v1.2 daily-use features; v1.1.0 was not published separately.
 
+### Known dependency advisory
+
+- Filament 4/5 require OpenSpout 4.x, affected by `PKSA-fzw3-cjhk-3239` (ODS/XLSX reader memory exhaustion). The maintainer approved a single CI-only exception; this release does not remediate the vulnerability or configure consuming applications. All other advisories remain enforced.
+
 ### Daily-use views
 
 - Opt-in last-used view restoration through Laravel cache, scoped per user/table/tenant/panel; explicit URL state takes precedence over view links, remembered choices and defaults.

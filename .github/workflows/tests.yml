@@ -28,6 +28,12 @@ jobs:
           extensions: mbstring, intl, pdo_sqlite, sqlite3, dom, xml, xmlreader, xmlwriter, zip, bcmath
           tools: composer:v2
           coverage: xdebug
+      - name: Accept the reviewed OpenSpout advisory for compatibility tests
+        # CI-only exception approved by the maintainer. Remove when Filament
+        # 4/5 support a patched OpenSpout; keep every other advisory enforced.
+        run: >-
+          composer config --json policy.advisories.ignore-id
+          '{"PKSA-fzw3-cjhk-3239":"Maintainer-approved CI compatibility exception: Filament 4/5 require OpenSpout 4.x. This does not fix the reader DoS or configure consuming applications."}'
       - name: Select Filament version
         env:
           FILAMENT_VERSION: ${{ matrix.filament }}
@@ -35,6 +41,7 @@ jobs:
       - name: Install dependencies
         run: composer update --prefer-dist --no-interaction --no-progress --with-all-dependencies
       - run: composer validate --strict
+      - run: composer audit --locked
       - run: composer test
       - run: composer analyse
       - name: Measure coverage

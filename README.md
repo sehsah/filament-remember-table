@@ -64,6 +64,10 @@ That's it. A **Views** button appears in the page header.
 
 The tested Filament 4 floor is 4.17.5: earlier tested releases failed table initialization or column-order reset. This floor is based on running the real resource/trait tests, including column management, grouping, tabs and deferred filters. See [the compatibility report](docs/stage-3-validation.md) for exact versions and results.
 
+## Known OpenSpout dependency advisory
+
+Filament 4/5 currently depend on OpenSpout 4.x, affected by an ODS/XLSX reader denial-of-service advisory. v1.2 does not fix it. Our CI has a maintainer-approved exception for this one advisory; consuming applications do not inherit it and Composer may still block fresh dependency resolution. See the [release note](docs/releases/v1.2.0.md#known-dependency-advisory) before upgrading.
+
 ## Upgrading for icons and colors (v1.2)
 
 Existing installations, including apps that already ran the panel migration, need the new color migration before saving or managing views with this version:
