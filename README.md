@@ -317,7 +317,7 @@ With Xdebug or PCOV enabled, you can generate coverage locally:
 XDEBUG_MODE=coverage composer test -- --coverage-clover=coverage.xml
 ```
 
-See the [stage 2](docs/stage-2-validation.md), [stage 3](docs/stage-3-validation.md) and [stage 4](docs/stage-4-validation.md) validation reports for verified results and known limitations.
+See the [final review](docs/final-review.md) for the final compatibility matrix, upgrade rehearsal and release cut points. The [stage 2](docs/stage-2-validation.md), [stage 3](docs/stage-3-validation.md) and [stage 4](docs/stage-4-validation.md) reports retain historical results from earlier checkpoints.
 
 ## Roadmap
 
