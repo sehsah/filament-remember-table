@@ -28,6 +28,8 @@ jobs:
           extensions: mbstring, intl, pdo_sqlite, sqlite3, dom, xml, xmlreader, xmlwriter, zip, bcmath
           tools: composer:v2
           coverage: xdebug
+      - name: Validate the published package manifest
+        run: composer validate --strict
       - name: Accept the reviewed OpenSpout advisory for compatibility tests
         # CI-only exception approved by the maintainer. Remove when Filament
         # 4/5 support a patched OpenSpout; keep every other advisory enforced.
@@ -40,7 +42,6 @@ jobs:
         run: composer require "filament/filament:${FILAMENT_VERSION}" --no-update --no-interaction
       - name: Install dependencies
         run: composer update --prefer-dist --no-interaction --no-progress --with-all-dependencies
-      - run: composer validate --strict
       - run: composer audit --locked
       - run: composer test
       - run: composer analyse
