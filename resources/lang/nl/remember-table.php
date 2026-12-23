@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'U kunt maximaal :limit weergaven voor deze tabel opslaan.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Je hebt al een weergave met deze naam voor deze tabel.',
+    ],
+
 ];

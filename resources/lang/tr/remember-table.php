@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Bu tablo için en fazla :limit görünüm kaydedebilirsiniz.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Bu tablo için bu adla bir görünümünüz zaten var.',
+    ],
+
 ];

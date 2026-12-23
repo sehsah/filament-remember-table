@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Sie können für diese Tabelle bis zu :limit Ansichten speichern.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Sie haben bereits eine Ansicht mit diesem Namen für diese Tabelle.',
+    ],
+
 ];

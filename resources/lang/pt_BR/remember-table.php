@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Você pode salvar até :limit visualizações para esta tabela.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Você já tem uma visualização com este nome para esta tabela.',
+    ],
+
 ];

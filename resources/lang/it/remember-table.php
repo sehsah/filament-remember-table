@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Puoi salvare fino a :limit viste per questa tabella.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Hai già una vista con questo nome per questa tabella.',
+    ],
+
 ];

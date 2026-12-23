@@ -10,8 +10,11 @@ return new class extends Migration
     {
         Schema::create(config('remember-table.table_name', 'remember_table_views'), function (Blueprint $table) {
             $table->id();
-            $table->morphs('user');
+            $table->string('user_type');
+            $table->string('user_id', 36);
+            $table->index(['user_type', 'user_id']);
             $table->string('tenant_id')->nullable()->index();
+            $table->string('panel_id')->nullable()->index();
             $table->string('table_key');
             $table->string('name');
             $table->string('icon')->nullable();

@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Anda boleh menyimpan sehingga :limit paparan untuk jadual ini.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Anda sudah mempunyai paparan dengan nama ini untuk jadual ini.',
+    ],
+
 ];

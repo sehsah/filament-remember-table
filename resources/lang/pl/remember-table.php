@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Możesz zapisać maksymalnie :limit widoków dla tej tabeli.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Masz już widok o tej nazwie dla tej tabeli.',
+    ],
+
 ];

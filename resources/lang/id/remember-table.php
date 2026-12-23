@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Anda dapat menyimpan hingga :limit tampilan untuk tabel ini.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Anda sudah memiliki tampilan dengan nama ini untuk tabel ini.',
+    ],
+
 ];

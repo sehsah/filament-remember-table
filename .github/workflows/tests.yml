@@ -1,0 +1,50 @@
+name: Tests and static analysis
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }} / Filament ${{ matrix.filament }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+        filament: ['^4.17.5', '^5.0']
+        include:
+          - php: '8.2'
+            filament: '4.17.5'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, dom, xml, xmlreader, xmlwriter, zip, bcmath
+          tools: composer:v2
+          coverage: xdebug
+      - name: Select Filament version
+        env:
+          FILAMENT_VERSION: ${{ matrix.filament }}
+        run: composer require "filament/filament:${FILAMENT_VERSION}" --no-update --no-interaction
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-interaction --no-progress --with-all-dependencies
+      - run: composer validate --strict
+      - run: composer test
+      - run: composer analyse
+      - name: Measure coverage
+        if: matrix.php == '8.4'
+        env:
+          XDEBUG_MODE: coverage
+        run: composer test -- --coverage-clover=coverage.xml
+      - uses: actions/upload-artifact@v4
+        if: matrix.php == '8.4'
+        with:
+          name: coverage-php-${{ matrix.php }}-filament-${{ strategy.job-index }}
+          path: coverage.xml
+          if-no-files-found: error

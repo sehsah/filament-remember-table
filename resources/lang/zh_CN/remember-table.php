@@ -51,4 +51,8 @@ return [
         'limit_reached' => '此表格最多可保存 :limit 个视图。',
     ],
 
+    'validation' => [
+        'unique_name' => '你已为此表格创建了同名视图。',
+    ],
+
 ];

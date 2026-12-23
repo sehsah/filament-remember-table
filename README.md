@@ -9,7 +9,7 @@ Save and restore named Filament table views, so users can return to their filter
 - Open a personal default view automatically, or offer presets defined in code.
 - Share public views and link directly to a view with `?view=12`.
 - Remember grouping, column visibility and order, and list-page tabs; optionally remember page size.
-- Scope views to the current tenant in multi-tenant apps.
+- Keep views separate per panel and per tenant in multi-tenant apps.
 - Available in 19 languages, including English and Arabic.
 
 ## Installation
@@ -57,7 +57,43 @@ That's it. A **Views** button appears in the page header.
 ## Compatibility
 
 - PHP `^8.2` (8.2 and later PHP 8.x releases).
-- Filament `^5.0` (5.x only).
+- Filament `^4.17.5` or `^5.0` (Livewire 3 or 4 respectively).
+- Integer, UUID and ULID user keys. New installations store ownership keys as strings.
+
+The tested Filament 4 floor is 4.17.5: earlier tested releases failed table initialization or column-order reset. This floor is based on running the real resource/trait tests, including column management, grouping, tabs and deferred filters. See [the compatibility report](docs/stage-3-validation.md) for exact versions and results.
+
+## Upgrading from v1.0.0
+
+New installations only need the normal installer above. Existing installations should back up the saved-view table and deploy the package update together with the panel migration before serving requests with the new code:
+
+```bash
+php artisan vendor:publish --tag="filament-remember-table-panel-migration"
+php artisan migrate
+```
+
+The panel migration adds nullable `panel_id`. If exactly one Filament panel is registered when the migration runs, existing views are assigned to it automatically, preserving their visibility and defaults. New views are stored and queried in the current panel. Sharing, defaults, names and limits are independent per panel; sharing is still subject to tenant scoping.
+
+**Multiple panels:** legacy rows cannot be assigned safely from the old schema. They remain in the database with `panel_id = null` and are hidden from panel pages until you map them explicitly. Before reopening the app, assign each set of legacy rows to its intended panel. For example, in Tinker (replace the table key and panel ID with your app's values):
+
+```php
+DB::table(config('remember-table.table_name', 'remember_table_views'))
+    ->whereNull('panel_id')
+    ->where('table_key', YourListPage::class)
+    ->update(['panel_id' => 'admin']);
+```
+
+If you override `getTableViewsKey()`, use that stored key instead of the page class. A legacy view can belong to one panel; users can save separate views in other panels. When no panel is registered, rows remain nullable and available only in a context without a current panel. Do not expose nullable legacy rows as a fallback in every panel.
+
+**UUID / ULID users on existing installations:** publish this additional, optional migration before saving views for string-keyed users, then migrate:
+
+```bash
+php artisan vendor:publish --tag="filament-remember-table-user-id-migration"
+php artisan migrate
+```
+
+It widens `user_id` from a big integer to `varchar(36)`, preserving numeric IDs, indexes and view data. Apps using integer user IDs can keep the existing column. Review and test the migration on your database engine before deployment; the automated migration tests use SQLite. You may publish all required upgrade tags first and run `migrate` once. Keep your existing create-table migration; do not overwrite or republish it with `--force`.
+
+The user-ID migration deliberately keeps string IDs on rollback: converting UUID/ULID owners back to integers would lose ownership data. The panel migration's rollback removes panel assignments while retaining saved-view rows.
 
 ## Screenshots
 
@@ -132,7 +168,7 @@ Saved views are validated when they are applied: filters, columns, groups and ta
 
 ## Translations
 
-The package includes 19 locales: English, Arabic, Azerbaijani, Turkish, Russian, Ukrainian, Uzbek, German, French, Spanish, Portuguese (Brazil), Dutch, Italian, Persian, Hindi, Indonesian, Malay, Polish and Chinese (Simplified). RTL contexts are supported where applicable.
+English, Arabic, Azerbaijani, Turkish, Russian, Ukrainian, Uzbek, German, French, Spanish, Portuguese (Brazil), Dutch, Italian, Persian, Hindi, Indonesian, Malay, Polish and Chinese (Simplified) translations are included. RTL contexts are supported where applicable.
 
 ## Configuration
 
@@ -153,7 +189,7 @@ return [
 ## How it behaves
 
 - **Default view**: applied when a user opens the table, unless the URL already has table state (`?filters=`, `?search=`, `?sort=`, `?tab=`...), so links to a filtered table keep working.
-- **Modified indicator**: after applying a view, changing the table shows `View name (modified)` on the button, and **Update current view** appears for views the user owns.
+- **Modified indicator**: after applying a view, changing the table shows `View name (modified)` on the button, and **Update current view** appears for owned views.
 - **Shared views**: other users can apply them, and they are labelled *Shared*. Only the owner can update, rename or delete them.
 - **Reset table**: clears the active view and puts the table back to its defaults.
 
@@ -178,7 +214,18 @@ Available: `saveTableViewAction()`, `updateTableViewAction()`, `manageTableViews
 
 ```bash
 composer test
+composer analyse
 ```
+
+Feature tests run a real Filament resource list page with Livewire on an in-memory SQLite database. GitHub Actions checks PHP 8.2, 8.3 and 8.4 with Filament 4 and 5. Larastan runs at level 5 and analyses the trait through its concrete list-page fixture; the baseline only covers existing compatibility guards.
+
+With Xdebug or PCOV enabled, you can generate coverage locally:
+
+```bash
+XDEBUG_MODE=coverage composer test -- --coverage-clover=coverage.xml
+```
+
+See the [stage 2](docs/stage-2-validation.md) and [stage 3](docs/stage-3-validation.md) validation reports for verified results and known limitations.
 
 ## Roadmap
 

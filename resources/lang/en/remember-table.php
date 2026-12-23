@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'You can save up to :limit views for this table.',
     ],
 
+    'validation' => [
+        'unique_name' => 'You already have a view with this name for this table.',
+    ],
+
 ];

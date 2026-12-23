@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Bu cədvəl üçün maksimum :limit görünüş yadda saxlaya bilərsiniz.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Bu cədvəl üçün bu adda görünüşünüz artıq var.',
+    ],
+
 ];

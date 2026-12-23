@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Puede guardar hasta :limit vistas para esta tabla.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Ya tienes una vista con este nombre para esta tabla.',
+    ],
+
 ];

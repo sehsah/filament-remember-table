@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Bu jadval uchun ko‘pi bilan :limit ta ko‘rinish saqlashingiz mumkin.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Bu jadval uchun bunday nomdagi ko‘rinishingiz allaqachon mavjud.',
+    ],
+
 ];

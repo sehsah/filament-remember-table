@@ -51,4 +51,8 @@ return [
         'limit_reached' => 'Vous pouvez enregistrer jusqu’à :limit vues pour ce tableau.',
     ],
 
+    'validation' => [
+        'unique_name' => 'Vous avez déjà une vue portant ce nom pour ce tableau.',
+    ],
+
 ];
