@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Ripristina la vista salvata',
+        'save_copy' => 'Salva come mia copia',
         'save' => 'Salva come nuova vista',
         'save_submit' => 'Salva vista',
         'update' => 'Aggiorna vista corrente',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'Icona',
+        'color' => 'Colore',
+        'copy_name' => ':name (copia)',
         'name' => 'Nome',
         'is_default' => 'Vista predefinita',
         'is_public' => 'Condividi con tutti',
@@ -49,6 +54,15 @@ return [
         'applied' => 'Visualizzazione di ":name"',
         'managed' => 'Viste aggiornate',
         'limit_reached' => 'Puoi salvare fino a :limit viste per questa tabella.',
+    ],
+
+    'colors' => [
+        'gray' => 'Grigio',
+        'primary' => 'Principale',
+        'success' => 'Successo',
+        'info' => 'Informazione',
+        'warning' => 'Avviso',
+        'danger' => 'Pericolo',
     ],
 
     'validation' => [

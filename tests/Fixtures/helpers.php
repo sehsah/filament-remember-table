@@ -22,7 +22,7 @@ function fullTableState(): array
 {
     return [
         'v' => 1,
-        'filters' => ['status' => ['value' => 'pending'], 'is_paid' => ['value' => false]],
+        'filters' => ['status' => ['value' => 'pending'], 'is_paid' => ['value' => false], 'created_at' => ['from' => null]],
         'search' => 'Order',
         'columnSearches' => ['name' => 'First'],
         'sort' => 'name:desc',

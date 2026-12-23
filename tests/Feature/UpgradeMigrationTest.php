@@ -34,6 +34,7 @@ beforeEach(function () {
     config()->set('remember-table.table_name', 'legacy_views');
     $migration = require __DIR__.'/../Fixtures/migrations/create_legacy_table.php';
     $migration->up();
+    upgradeMigration('add_color_to_remember_table_views_table')->up();
 });
 
 it('upgrades legacy integer ownership without losing rows states or indexes', function (string $model) {

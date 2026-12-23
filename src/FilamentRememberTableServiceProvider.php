@@ -40,6 +40,7 @@ class FilamentRememberTableServiceProvider extends PackageServiceProvider
         foreach ([
             'add_panel_id_to_remember_table_views_table' => 'filament-remember-table-panel-migration',
             'widen_remember_table_views_user_id' => 'filament-remember-table-user-id-migration',
+            'add_color_to_remember_table_views_table' => 'filament-remember-table-color-migration',
         ] as $migration => $tag) {
             $this->publishes([
                 $this->package->basePath("/../database/migrations/{$migration}.php.stub") => $this->generateMigrationName($migration, Carbon::now()->addSeconds($migrationOffset++)),

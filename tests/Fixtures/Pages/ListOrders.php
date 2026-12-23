@@ -15,7 +15,8 @@ class ListOrders extends ListRecords
 
     protected static string $resource = OrderResource::class;
 
-    protected $queryString = ['tableColumnSearches'];
+    // Apps may opt into URL binding for individual column searches.
+    protected $queryString = ['tableColumnSearches', 'tableRecordsPerPage'];
 
     protected function getHeaderActions(): array
     {
@@ -30,13 +31,30 @@ class ListOrders extends ListRecords
         ];
     }
 
+    public function getTableViewsKey(): string
+    {
+        return config('testing.table_key', static::class);
+    }
+
     public function getPresetTableViews(): array
     {
-        return [
+        if (config('testing.hide_presets', false)) {
+            return [];
+        }
+
+        $presets = [
             PresetView::make('Pending')
+                ->icon(config('testing.preset_icon'))
+                ->color(config('testing.preset_color'))
                 ->filters(['status' => ['value' => 'pending']])
                 ->sort('name', 'desc')
                 ->default((bool) config('testing.preset_default', false)),
         ];
+
+        if ($filters = config('testing.dynamic_preset_filter')) {
+            $presets[] = PresetView::make('Dynamic')->filters($filters)->default((bool) config('testing.dynamic_preset_default', false));
+        }
+
+        return $presets;
     }
 }

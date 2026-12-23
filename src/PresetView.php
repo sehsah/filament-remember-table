@@ -2,6 +2,7 @@
 
 namespace Sehsah\FilamentRememberTable;
 
+use Closure;
 use Sehsah\FilamentRememberTable\Support\TableState;
 
 /**
@@ -13,10 +14,12 @@ class PresetView
 
     protected ?string $icon = null;
 
+    protected ?string $color = null;
+
     protected bool $isDefault = false;
 
-    /** @var array<string, mixed> */
-    protected array $filters = [];
+    /** @var array<string, mixed>|Closure(): array<string, mixed> */
+    protected array | Closure $filters = [];
 
     protected ?string $search = null;
 
@@ -72,13 +75,31 @@ class PresetView
      * Raw filter form state, keyed by filter name.
      * Example: ['status' => ['value' => 'pending'], 'is_paid' => ['value' => true]]
      *
-     * @param  array<string, mixed>  $filters
+     * @param  array<string, mixed>|Closure(): array<string, mixed>  $filters
      */
-    public function filters(array $filters): static
+    public function filters(array | Closure $filters): static
     {
         $this->filters = $filters;
 
         return $this;
+    }
+
+    public function color(?string $color): static
+    {
+        $this->color = $color;
+
+        return $this;
+    }
+
+    public function getColor(): ?string
+    {
+        return $this->color;
+    }
+
+    /** @return array<string, mixed> */
+    protected function resolveFilters(): array
+    {
+        return $this->filters instanceof Closure ? ($this->filters)() : $this->filters;
     }
 
     public function search(?string $search): static
@@ -176,7 +197,7 @@ class PresetView
 
         $state = [
             'v' => TableState::VERSION,
-            'filters' => $this->filters,
+            'filters' => $this->resolveFilters(),
             'search' => (string) $this->search,
             'columnSearches' => [],
             'sort' => $this->sort,

@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Revert to saved view',
+        'save_copy' => 'Save as my copy',
         'save' => 'Save as new view',
         'save_submit' => 'Save view',
         'update' => 'Update current view',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'Icon',
+        'color' => 'Color',
+        'copy_name' => ':name (copy)',
         'name' => 'Name',
         'is_default' => 'Default view',
         'is_public' => 'Share with everyone',
@@ -49,6 +54,15 @@ return [
         'applied' => 'Showing ":name"',
         'managed' => 'Views updated',
         'limit_reached' => 'You can save up to :limit views for this table.',
+    ],
+
+    'colors' => [
+        'gray' => 'Gray',
+        'primary' => 'Primary',
+        'success' => 'Success',
+        'info' => 'Information',
+        'warning' => 'Warning',
+        'danger' => 'Danger',
     ],
 
     'validation' => [

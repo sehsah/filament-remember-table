@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Saxlanmış görünüşə qayıt',
+        'save_copy' => 'Öz nüsxəm kimi saxla',
         'save' => 'Yeni görünüş kimi yadda saxla',
         'save_submit' => 'Görünüşü yadda saxla',
         'update' => 'Cari görünüşü yenilə',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'İkon',
+        'color' => 'Rəng',
+        'copy_name' => ':name (nüsxə)',
         'name' => 'Ad',
         'is_default' => 'Varsayılan görünüş',
         'is_public' => 'Hamı ilə paylaş',
@@ -49,6 +54,15 @@ return [
         'applied' => '":name" göstərilir',
         'managed' => 'Görünüşlər yeniləndi',
         'limit_reached' => 'Bu cədvəl üçün maksimum :limit görünüş yadda saxlaya bilərsiniz.',
+    ],
+
+    'colors' => [
+        'gray' => 'Boz',
+        'primary' => 'Əsas',
+        'success' => 'Uğur',
+        'info' => 'Məlumat',
+        'warning' => 'Xəbərdarlıq',
+        'danger' => 'Təhlükə',
     ],
 
     'validation' => [

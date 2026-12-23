@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Planned v1.2 — daily-use views
+
+- Opt-in last-used view restoration through Laravel cache, scoped per user/table/tenant/panel; explicit URL state takes precedence over view links, remembered choices and defaults.
+- Searchable Heroicons and colors in save/manage modals and dropdown items; preset `color()` metadata and a separate color migration.
+- Revert modified views and save presets/shared views as private owned copies.
+- Resolve preset filter closures at apply time with a stable applied snapshot for modified indicators.
+- Optional Gate abilities for creation, public sharing and defaults; null defaults preserve existing permissions.
+- New action/field/color labels in all 19 locales.
+
 ### Planned v1.1 — compatibility and safety
 
 - Support Filament 4.17.5+ alongside Filament 5 with PHP 8.2–8.4 CI and level 5 Larastan.

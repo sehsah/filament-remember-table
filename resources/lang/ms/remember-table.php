@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Kembali ke paparan tersimpan',
+        'save_copy' => 'Simpan sebagai salinan saya',
         'save' => 'Simpan sebagai paparan baharu',
         'save_submit' => 'Simpan paparan',
         'update' => 'Kemas kini paparan semasa',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'Ikon',
+        'color' => 'Warna',
+        'copy_name' => ':name (salinan)',
         'name' => 'Nama',
         'is_default' => 'Paparan lalai',
         'is_public' => 'Kongsi dengan semua',
@@ -49,6 +54,15 @@ return [
         'applied' => 'Memaparkan ":name"',
         'managed' => 'Paparan dikemas kini',
         'limit_reached' => 'Anda boleh menyimpan sehingga :limit paparan untuk jadual ini.',
+    ],
+
+    'colors' => [
+        'gray' => 'Kelabu',
+        'primary' => 'Utama',
+        'success' => 'Berjaya',
+        'info' => 'Maklumat',
+        'warning' => 'Amaran',
+        'danger' => 'Bahaya',
     ],
 
     'validation' => [

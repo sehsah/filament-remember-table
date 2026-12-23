@@ -383,7 +383,6 @@ it('validates the save modal before persisting a view', function (string $name, 
     expect(TableView::count())->toBe(0);
 })->with(['required name' => ['', 'required'], 'long name' => [str_repeat('x', 101), 'max']]);
 
-
 it('applies nested column searches while discarding removed nested columns', function () {
     config()->set('testing.nested_column', true);
     $first = Order::create(['name' => 'Nested First', 'status' => 'pending']);

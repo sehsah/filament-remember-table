@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property ?string $tenant_id
  * @property string $table_key
  * @property string $name
+ * @property ?string $color
  * @property ?string $icon
  * @property array<string, mixed> $state
  * @property bool $is_default

@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => 'Gespeicherte Ansicht wiederherstellen',
+        'save_copy' => 'Als eigene Kopie speichern',
         'save' => 'Als neue Ansicht speichern',
         'save_submit' => 'Ansicht speichern',
         'update' => 'Aktuelle Ansicht aktualisieren',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => 'Symbol',
+        'color' => 'Farbe',
+        'copy_name' => ':name (Kopie)',
         'name' => 'Name',
         'is_default' => 'Standardansicht',
         'is_public' => 'Mit allen teilen',
@@ -49,6 +54,15 @@ return [
         'applied' => '„:name“ wird angezeigt',
         'managed' => 'Ansichten aktualisiert',
         'limit_reached' => 'Sie können für diese Tabelle bis zu :limit Ansichten speichern.',
+    ],
+
+    'colors' => [
+        'gray' => 'Grau',
+        'primary' => 'Primär',
+        'success' => 'Erfolg',
+        'info' => 'Information',
+        'warning' => 'Warnung',
+        'danger' => 'Gefahr',
     ],
 
     'validation' => [

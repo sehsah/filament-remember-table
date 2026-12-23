@@ -8,6 +8,8 @@ return [
     ],
 
     'actions' => [
+        'revert' => '恢复已保存的视图',
+        'save_copy' => '保存为我的副本',
         'save' => '另存为新视图',
         'save_submit' => '保存视图',
         'update' => '更新当前视图',
@@ -31,6 +33,9 @@ return [
     ],
 
     'fields' => [
+        'icon' => '图标',
+        'color' => '颜色',
+        'copy_name' => ':name（副本）',
         'name' => '名称',
         'is_default' => '默认视图',
         'is_public' => '与所有人共享',
@@ -49,6 +54,15 @@ return [
         'applied' => '正在显示“:name”',
         'managed' => '视图已更新',
         'limit_reached' => '此表格最多可保存 :limit 个视图。',
+    ],
+
+    'colors' => [
+        'gray' => '灰色',
+        'primary' => '主要',
+        'success' => '成功',
+        'info' => '信息',
+        'warning' => '警告',
+        'danger' => '危险',
     ],
 
     'validation' => [
