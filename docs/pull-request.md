@@ -1,6 +1,6 @@
 # Support Filament 4 and safer upgrades, then add daily-use saved views
 
-Draft PR description; no remote PR has been created.
+Release PR for the combined v1.2.0 update; v1.1.0 will not be published separately.
 
 Existing v1.0.0 installations need additive schema upgrades to keep saved views available under panel scoping. This change supports Filament 4.17.5+ and 5, integer/UUID/ULID owners, scoped duplicate-name validation and safe upgrade publication. It also adds opt-in last-used restoration, appearance controls, copies, revert actions, dynamic presets and optional Gate abilities.
 
@@ -23,4 +23,4 @@ Regression tests cover real published migration ordering, unchanged v1.0.0 creat
 
 ## Review limits
 
-Migration execution was automated on SQLite; production MySQL/PostgreSQL upgrades still need an application rehearsal. Name uniqueness is application validation without a database uniqueness constraint or a concurrent-write guarantee. GitHub Actions has not been run remotely; local coverage percentage and real UI screenshots are unavailable. Last-used storage follows the selected cache store's persistence and eviction behavior. No push, tags or publication were performed.
+Migration execution was automated on SQLite; production MySQL/PostgreSQL upgrades still need an application rehearsal. Name uniqueness is application validation without a database uniqueness constraint or a concurrent-write guarantee. GitHub Actions has not been run remotely; local coverage percentage and real UI screenshots are unavailable. Last-used storage follows the selected cache store's persistence and eviction behavior. Merge and publication follow successful GitHub Actions checks.

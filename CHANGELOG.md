@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## v1.2.0 - 2026-12-23
 
-### Planned v1.2 — daily-use views
+This combined release includes the planned v1.1 compatibility work and v1.2 daily-use features; v1.1.0 was not published separately.
+
+### Daily-use views
 
 - Opt-in last-used view restoration through Laravel cache, scoped per user/table/tenant/panel; explicit URL state takes precedence over view links, remembered choices and defaults.
 - Searchable Heroicons and colors in save/manage modals and dropdown items; preset `color()` metadata and a separate color migration.
@@ -11,7 +13,7 @@
 - Optional Gate abilities for creation, public sharing and defaults; null defaults preserve existing permissions.
 - New action/field/color labels in all 19 locales.
 
-### Planned v1.1 — compatibility and safety
+### Compatibility and safety
 
 - Support Filament 4.17.5+ alongside Filament 5 with PHP 8.2–8.4 CI and level 5 Larastan.
 - Add Livewire trait coverage, locale key parity checks and publication-to-migration upgrade tests.
